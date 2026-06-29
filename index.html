@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CoachFlow 專業教練課表系統</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --background-color: #f8fafc;
+            --card-background: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-main);
+            padding-bottom: 60px;
+        }
+
+        /* 頂部導覽列 */
+        .navbar {
+            background-color: var(--card-background);
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        /* 頁籤切換 */
+        .tab-container {
+            display: flex;
+            background-color: var(--card-background);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px 5px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        /* 內容區塊 */
+        .content-section {
+            display: none;
+            padding: 15px;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* 卡片樣式 */
+        .card {
+            background-color: var(--card-background);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        h3 {
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+            color: var(--text-main);
+            border-left: 4px solid var(--primary-color);
+            padding-left: 8px;
+        }
+
+        /* 表單元素 */
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: #fff;
+            -webkit-appearance: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        /* 按鈕樣式 */
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            width: 100%;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn:active {
+            background-color: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: #475569;
+            margin-top: 5px;
+        }
+
+        /* 動作課表動態區域 */
+        .exercise-row {
+            background: #f1f5f9;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .remove-btn {
+            color: #ef4444;
+            font-size: 0.85rem;
+            text-align: right;
+            cursor: pointer;
+            margin-bottom: 4px;
+        }
+
+        /* 清單樣式 */
+        .item-list {
+            list-style: none;
+        }
+
+        .item-list li {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">🏋️‍♂️ CoachFlow 課表管理 V1.0</div>
+
+    <div class="tab-container">
+        <div class="tab active" onclick="switchTab('workout')">📝 今日課表紀錄</div>
+        <div class="tab" onclick="switchTab('students')">👥 學員名冊體重</div>
+        <div class="tab" onclick="switchTab('exercises')">📦 動作庫管理</div>
+    </div>
+
+    <div id="workout-section" class="content-section active">
+        <div class="card">
+            <h3>第一步：選擇上課資訊</h3>
+            <div class="grid-3" style="grid-template-columns: 1.2fr 1fr; width:100%;">
+                <div class="form-group">
+                    <label>選擇學員</label>
+                    <select id="workout-student-select"><option value="">--請選擇--</option></select>
+                </div>
+                <div class="form-group">
+                    <label>上課日期</label>
+                    <input type="date" id="workout-date">
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>第二步：訓練內容 (按動作紀錄)</h3>
+            <div id="exercise-list-container">
+                </div>
+            <button class="btn btn-secondary" onclick="addExerciseRowToWorkout()">＋ 新增訓練動作</button>
+        </div>
+
+        <div class="card">
+            <h3>第三步：本日課表總結備註</h3>
+            <div class="form-group">
+                <textarea id="workout-summary-note" rows="3" placeholder="記錄學員今日整體狀態、神經疲勞度或下次調整方針..."></textarea>
+            </div>
+            <button class="btn" onclick="saveWorkoutLog()">💾 儲存今日課表紀錄</button>
+        </div>
+    </div>
+
+    <div id="students-section" class="content-section">
+        <div class="card">
+            <h3>新增學員資料</h3>
+            <div class="form-group">
+                <label>學員姓名</label>
+                <input type="text" id="student-name" placeholder="請輸入姓名">
+            </div>
+            <div class="grid-3">
+                <div class="form-group">
+                    <label>目前身高 (cm)</label>
+                    <input type="number" id="student-height" placeholder="cm">
+                </div>
+                <div class="form-group">
+                    <label>目前體重 (kg)</label>
+                    <input type="number" id="student-weight" placeholder="kg">
+                </div>
+            </div>
+            <button class="btn" onclick="addStudent()">新增學員</button>
+        </div>
+
+        <div class="card">
+            <h3>學員清單</h3>
+            <ul id="student-list-display" class="item-list"></ul>
+        </div>
+    </div>
+
+    <div id="exercises-section" class="content-section">
+        <div class="card">
+            <h3>新增常用動作</h3>
+            <div class="form-group">
+                <label>動作名稱</label>
+                <input type="text" id="exercise-name" placeholder="例如：槓鈴深蹲、死蟲式">
+            </div>
+            <button class="btn" onclick="addExercise()">新增至動作庫</button>
+        </div>
+
+        <div class="card">
+            <h3>常用動作庫清單</h3>
+            <ul id="exercise-list-display" class="item-list"></ul>
+        </div>
+    </div>
+
+    <script>
+        // 初始化今天日期
+        document.getElementById('workout-date').valueAsDate = new Date();
+
+        // 資料庫模擬 (使用 LocalStorage)
+        let appData = JSON.parse(localStorage.getItem('coachFlowData')) || {
+            students: [{name: '王小明', height: 175, weight: 70}],
+            exercises: ['槓鈴深蹲', '滑輪下拉', '啞鈴胸推', '死蟲式核心'],
+            logs: []
+        };
+
+        function saveData() {
+            localStorage.setItem('coachFlowData', JSON.stringify(appData));
+            updateUIData();
+        }
+
+        // 頁籤切換
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`${tabName}-section`).classList.add('active');
+        }
+
+        // 更新介面選單與列表
+        function updateUIData() {
+            // 更新學員下拉選單
+            const studentSelect = document.getElementById('workout-student-select');
+            studentSelect.innerHTML = '<option value="">--請選擇--</option>';
+            appData.students.forEach(st => {
+                studentSelect.innerHTML += `<option value="${st.name}">${st.name}</option>`;
+            });
+
+            // 更新學員清單顯示
+            const studentList = document.getElementById('student-list-display');
+            studentList.innerHTML = '';
+            appData.students.forEach(st => {
+                studentList.innerHTML += `<li><span><strong>${st.name}</strong></span> <span style="color:var(--text-muted); font-size:0.9rem;">${st.height}cm / ${st.weight}kg</span></li>`;
+            });
+
+            // 更新動作庫顯示
+            const exList = document.getElementById('exercise-list-display');
+            exList.innerHTML = '';
+            appData.exercises.forEach(ex => {
+                exList.innerHTML += `<li>${ex}</li>`;
+            });
+        }
+
+        // 動態增減課表動作列
+        function addExerciseRowToWorkout() {
+            const container = document.getElementById('exercise-list-container');
+            const rowId = 'ex-row-' + Date.now();
+            
+            let options = appData.exercises.map(ex => `<option value="${ex}">${ex}</option>`).join('');
+            
+            const rowHtml = `
+                <div class="exercise-row" id="${rowId}">
+                    <div class="remove-btn" onclick="document.getElementById('${rowId}').remove()">✕ 刪除動作</div>
+                    <div class="form-group">
+                        <label>選擇動作</label>
+                        <select class="log-ex-name">${options}</select>
+                    </div>
+                    <div class="grid-3">
+                        <div class="form-group"><label>組數</label><input type="text" class="log-sets" placeholder="組"></div>
+                        <div class="form-group"><label>次數/時間</label><input type="text" class="log-reps" placeholder="次"></div>
+                        <div class="form-group"><label>重量(kg)</label><input type="text" class="log-weight" placeholder="kg"></div>
+                    </div>
+                    <div class="grid-3" style="grid-template-columns: 1fr 2fr; width: 100%;">
+                        <div class="form-group">
+                            <label>RPE 強度</label>
+                            <select class="log-rpe">
+                                ${[10,9.5,9,8.5,8,7.5,7,6].map(num => `<option value="${num}">${num}</option>`).join('')}
+                                <option value="<6">&lt;6</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>單項動作備註（如代償、控制不佳）</label>
+                            <input type="text" class="log-ex-note" placeholder="例：右髖不穩、足弓塌陷">
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', rowHtml);
+        }
+
+        // 新增學員
+        function addStudent() {
+            const name = document.getElementById('student-name').value.trim();
+            const height = document.getElementById('student-height').value;
+            const weight = document.getElementById('student-weight').value;
+            if(!name) return alert('請輸入姓名');
+            appData.students.push({name, height, weight});
+            document.getElementById('student-name').value = '';
+            document.getElementById('student-height').value = '';
+            document.getElementById('student-weight').value = '';
+            saveData();
+        }
+
+        // 新增動作庫
+        function addExercise() {
+            const name = document.getElementById('exercise-name').value.trim();
+            if(!name) return alert('請輸入動作名稱');
+            if(appData.exercises.includes(name)) return alert('動作已存在');
+            appData.exercises.push(name);
+            document.getElementById('exercise-name').value = '';
+            saveData();
+        }
+
+        // 儲存課表紀錄
+        function saveWorkoutLog() {
+            const student = document.getElementById('workout-student-select').value;
+            const date = document.getElementById('workout-date').value;
+            const summaryNote = document.getElementById('workout-summary-note').value;
+            
+            if(!student) return alert('請選擇學員');
+            
+            const rows = document.querySelectorAll('.exercise-row');
+            let exercisesDone = [];
+            
+            rows.forEach(row => {
+                exercisesDone.push({
+                    exName: row.querySelector('.log-ex-name').value,
+                    sets: row.querySelector('.log-sets').value,
+                    reps: row.querySelector('.log-reps').value,
+                    weight: row.querySelector('.log-weight').value,
+                    rpe: row.querySelector('.log-rpe').value,
+                    note: row.querySelector('.log-ex-note').value
+                });
+            });
+
+            const logEntry = { student, date, exercisesDone, summaryNote };
+            appData.logs.push(logEntry);
